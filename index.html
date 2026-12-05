@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>امتحان التربية الخاصة — ٥٠ سؤالاً تفاعلياً</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef2f7;
+    --card:#ffffff;
+    --primary:#4338ca;
+    --primary-2:#6366f1;
+    --ok:#15803d;
+    --ok-bg:#dcfce7;
+    --bad:#b91c1c;
+    --bad-bg:#fee2e2;
+    --text:#1e293b;
+    --muted:#64748b;
+    --line:#e2e8f0;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:'Tajawal','Segoe UI',Tahoma,Arial,sans-serif;
+    background:linear-gradient(180deg,#eef2f7 0%,#e6ecf5 100%);
+    background-attachment:fixed;
+    color:var(--text);
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:0 16px 80px;}
+
+  /* ============ الشريط العلوي ============ */
+  .topbar{
+    position:sticky;top:0;z-index:60;
+    background:rgba(255,255,255,.93);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+    box-shadow:0 2px 16px rgba(15,23,42,.07);
+  }
+  .topbar-inner{
+    max-width:880px;margin:0 auto;padding:10px 16px;
+    display:flex;align-items:center;justify-content:space-between;
+    gap:10px;flex-wrap:wrap;
+  }
+  .brand{font-weight:800;font-size:15px;color:var(--primary);white-space:nowrap;}
+  .hud{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .chip{
+    display:inline-flex;align-items:center;gap:6px;
+    background:#f1f5f9;color:#334155;
+    border-radius:999px;padding:6px 13px;
+    font-weight:800;font-size:13.5px;
+    border:1px solid #e2e8f0;
+    transition:.2s;
+  }
+  .chip.timer{background:#e0e7ff;color:#3730a3;border-color:#c7d2fe;font-variant-numeric:tabular-nums;}
+  .chip.ok{background:#dcfce7;color:#166534;border-color:#bbf7d0;}
+  .chip.bad{background:#fee2e2;color:#991b1b;border-color:#fecaca;}
+  .chip.prog{background:#f8fafc;}
+  .bar{
+    height:5px;background:#e2e8f0;overflow:hidden;
+  }
+  .bar > i{
+    display:block;height:100%;width:0%;
+    background:linear-gradient(90deg,#6366f1,#22c55e);
+    transition:width .35s ease;
+    border-radius:0 4px 4px 0;
+  }
+
+  /* ============ شاشة البداية ============ */
+  .start-card{
+    background:var(--card);border-radius:22px;
+    padding:34px 28px;margin-top:34px;text-align:center;
+    border:1px solid var(--line);
+    box-shadow:0 10px 34px rgba(15,23,42,.08);
+    animation:pop .4s ease;
+  }
+  .start-card h1{margin:0 0 8px;font-size:26px;color:var(--primary);}
+  .start-card p.sub{margin:0 0 20px;color:var(--muted);font-size:15.5px;}
+  .facts{
+    display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:24px;
+  }
+  .fact{
+    background:#f8fafc;border:1px solid var(--line);border-radius:14px;
+    padding:12px 18px;min-width:120px;
+  }
+  .fact b{display:block;font-size:20px;color:var(--primary);}
+  .fact span{font-size:12.5px;color:var(--muted);font-weight:700;}
+  .btn-main{
+    font:inherit;font-weight:800;font-size:17px;
+    color:#fff;background:linear-gradient(135deg,#4f46e5,#6366f1);
+    border:none;border-radius:14px;
+    padding:15px 42px;cursor:pointer;
+    box-shadow:0 8px 22px rgba(79,70,229,.35);
+    transition:.2s;
+  }
+  .btn-main:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(79,70,229,.45);}
+  .btn-main:active{transform:translateY(0);}
+
+  /* ============ بطاقة السؤال ============ */
+  .qcard{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px 20px 18px;
+    margin-top:18px;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);
+    scroll-margin-top:110px;
+    animation:pop .3s ease;
+    transition:border-color .25s, box-shadow .25s;
+  }
+  .qcard.answered-ok{border-color:#bbf7d0;box-shadow:0 4px 18px rgba(22,163,74,.10);}
+  .qcard.answered-bad{border-color:#fecaca;box-shadow:0 4px 18px rgba(220,38,38,.10);}
+
+  .qhead{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+  .qnum{
+    background:#eef2ff;color:#4338ca;
+    font-weight:800;font-size:12.5px;
+    padding:4px 12px;border-radius:999px;
+    border:1px solid #c7d2fe;
+  }
+  .qtext{
+    margin:0 0 16px;font-size:17px;font-weight:700;
+    line-height:1.85;color:#0f172a;
+  }
+
+  .opts{display:flex;flex-direction:column;gap:10px;}
+  .opt{
+    display:flex;align-items:flex-start;gap:11px;
+    width:100%;text-align:right;
+    background:#f8fafc;
+    border:2px solid var(--line);
+    border-radius:12px;
+    padding:12px 14px;
+    font:inherit;font-size:15px;color:var(--text);
+    line-height:1.75;
+    cursor:pointer;
+    transition:all .18s ease;
+  }
+  .opt:hover:not(:disabled){
+    border-color:var(--primary-2);
+    background:#eef2ff;
+    transform:translateX(-3px);
+  }
+  .opt:disabled{cursor:default;}
+  .opt .letter{
+    flex:0 0 27px;height:27px;border-radius:50%;
+    background:#e2e8f0;color:#475569;
+    display:grid;place-items:center;
+    font-weight:800;font-size:13px;
+    transition:.18s;
+    margin-top:2px;
+  }
+  .opt .otext{flex:1;}
+  .opt.correct{
+    background:var(--ok-bg);border-color:#22c55e;
+    animation:pop .3s ease;
+  }
+  .opt.correct .letter{background:#22c55e;color:#fff;}
+  .opt.wrong{
+    background:var(--bad-bg);border-color:#ef4444;
+    animation:shake .35s ease;
+  }
+  .opt.wrong .letter{background:#ef4444;color:#fff;}
+  .opt.dim{opacity:.5;}
+
+  .feedback{
+    margin-top:15px;border-radius:12px;
+    padding:14px 16px;
+    font-size:14.5px;line-height:1.95;
+    border-right:5px solid;
+    animation:slideDown .3s ease;
+  }
+  .feedback.ok{background:#f0fdf4;border-color:#22c55e;}
+  .feedback.bad{background:#fef2f2;border-color:#ef4444;}
+  .fb-title{font-weight:800;margin-bottom:6px;font-size:15px;}
+  .feedback.ok .fb-title{color:#15803d;}
+  .feedback.bad .fb-title{color:#b91c1c;}
+  .fb-exp{margin:0;color:#334155;}
+  .fb-exp::before{content:'💡 الشرح: ';font-weight:800;color:#475569;}
+
+  .hidden{display:none !important;}
+
+  /* ============ شاشة النتيجة ============ */
+  .result{
+    background:var(--card);
+    border-radius:22px;
+    padding:32px 24px 28px;
+    margin-top:34px;
+    text-align:center;
+    border:1px solid var(--line);
+    box-shadow:0 14px 40px rgba(15,23,42,.10);
+    animation:pop .45s ease;
+    scroll-margin-top:110px;
+  }
+  .result h2{margin:0 0 6px;font-size:24px;}
+  .result .sub{color:var(--muted);margin:0 0 22px;font-size:14.5px;}
+  .ring{
+    width:150px;height:150px;border-radius:50%;
+    margin:0 auto 8px;
+    display:grid;place-items:center;
+    position:relative;
+  }
+  .ring .inner{
+    width:118px;height:118px;border-radius:50%;
+    background:#fff;display:grid;place-items:center;
+    box-shadow:inset 0 2px 12px rgba(15,23,42,.08);
+  }
+  .ring .pct{font-size:34px;font-weight:800;line-height:1;}
+  .ring .lbl{font-size:11.5px;color:var(--muted);font-weight:700;margin-top:2px;}
+  .grade{font-size:20px;font-weight:800;margin:10px 0 24px;}
+
+  .result-grid{
+    display:grid;grid-template-columns:repeat(3,1fr);
+    gap:12px;margin-bottom:26px;
+  }
+  .rbox{
+    background:#f8fafc;border:1px solid var(--line);
+    border-radius:14px;padding:14px 8px;
+  }
+  .rbox b{display:block;font-size:22px;font-weight:800;margin-bottom:2px;}
+  .rbox span{font-size:12.5px;color:var(--muted);font-weight:700;}
+  .rbox.ok{background:#f0fdf4;border-color:#bbf7d0;}
+  .rbox.ok b{color:#15803d;}
+  .rbox.bad{background:#fef2f2;border-color:#fecaca;}
+  .rbox.bad b{color:#b91c1c;}
+  .rbox.time b{color:#4338ca;}
+
+  /* ============ حركات ============ */
+  @keyframes pop{from{opacity:0;transform:scale(.97);}to{opacity:1;transform:scale(1);}}
+  @keyframes slideDown{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes shake{
+    0%,100%{transform:translateX(0);}
+    25%{transform:translateX(-6px);}
+    75%{transform:translateX(6px);}
+  }
+
+  @media (max-width:560px){
+    .qtext{font-size:15.5px;}
+    .opt{font-size:14px;padding:11px 12px;}
+    .brand{display:none;}
+    .topbar-inner{justify-content:center;}
+    .result-grid{grid-template-columns:1fr;}
+    .start-card h1{font-size:21px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ======= الشريط العلوي ======= -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">📚 امتحان التربية الخاصة</div>
+    <div class="hud">
+      <span class="chip timer">⏱ <span id="timer">00:00</span></span>
+      <span class="chip ok">✔ صح: <span id="correctCount">0</span></span>
+      <span class="chip bad">✘ خطأ: <span id="wrongCount">0</span></span>
+      <span class="chip prog" id="progressCount">0 / 50</span>
+    </div>
+  </div>
+  <div class="bar"><i id="progressFill"></i></div>
+</div>
+
+<div class="wrap">
+
+  <!-- ======= شاشة البداية ======= -->
+  <section id="startScreen" class="start-card">
+    <h1>امتحان التربية الخاصة</h1>
+    <p class="sub">٥٠ سؤالاً اختيار من متعدد — الإجابة الصحيحة والشرح يظهران فور اختيارك</p>
+    <div class="facts">
+      <div class="fact"><b>٥٠</b><span>سؤالاً</span></div>
+      <div class="fact"><b>عشوائي</b><span>ترتيب الأسئلة والخيارات</span></div>
+      <div class="fact"><b>فوري</b><span>تصحيح وشرح</span></div>
+    </div>
+    <button class="btn-main" id="startBtn">ابدأ الامتحان ▸</button>
+  </section>
+
+  <!-- ======= الأسئلة ======= -->
+  <section id="quiz"></section>
+
+  <!-- ======= النتيجة ======= -->
+  <section id="resultScreen" class="result hidden">
+    <h2>انتهى الامتحان 🎉</h2>
+    <p class="sub">هذه نتيجتك النهائية</p>
+
+    <div class="ring" id="ring">
+      <div class="inner">
+        <div class="pct" id="pctTxt">0%</div>
+        <div class="lbl">النسبة</div>
+      </div>
+    </div>
+    <div class="grade" id="gradeTxt"></div>
+
+    <div class="result-grid">
+      <div class="rbox ok"><b id="rOk">0</b><span>إجابات صحيحة</span></div>
+      <div class="rbox bad"><b id="rBad">0</b><span>إجابات خاطئة</span></div>
+      <div class="rbox time"><b id="rTime">00:00</b><span>الوقت المستغرق</span></div>
+    </div>
+
+    <button class="btn-main" id="restartBtn">إعادة الامتحان 🔄</button>
+  </section>
+
+</div>
+
+<script>
+/* =========================================================
+   بنك الأسئلة — الخيار الأول في كل سؤال هو الصحيح دائماً
+   (يتم خلط الخيارات عشوائياً عند العرض)
+   ========================================================= */
+const RAW = [
+{
+  q:"من أبرز ما ميّز التربية الخاصة منذ بداياتها الأولى:",
+  a:["الاهتمام بالفروق الفردية بين المتعلمين",
+     "الاهتمام بالفئات الأكثر شدة في الإعاقة دون غيرها",
+     "تعديل المنهج المدرسي لجميع الطلبة بشكل موحد",
+     "الاعتماد على التشخيص الطبي أساساً للتدريس"],
+  e:"المقدمة (ص٢٥) بتقول إن أهم ما ميّز التربية الخاصة هو الاهتمام بالفروق الفردية، وتكييف العملية والبيئة التعليمية ليبلغ الطالب أقصى ما تسمح به إمكاناته من نمو وتحصيل واستقلالية. أما حصر الاهتمام بالفئات الأشد إعاقة، أو توحيد تعديل المنهج للجميع، أو الاعتماد على التشخيص الطبي كأساس للتدريس — فما وردت في النص."
+},
+{
+  q:"التدريس المصمم خصيصاً (Especially Designed Instruction) للطلبة ذوي الحاجات الخاصة:",
+  a:["يختلف عن تدريس أقرانهم في العمر والصف دون أن يشترط تنفيذه بمعزل عنهم",
+     "ينفذ بالضرورة في مدارس ومؤسسات منفصلة عن النظام التربوي العام",
+     "هو التدريس العادي نفسه لكن بعدد حصص أكبر وبمدة زمنية أطول",
+     "يقتصر تنفيذه على معلمي التربية الخاصة داخل غرف المصادر"],
+  e:"النص (ص٢٥) بيقول إن التدريس المصمم خصيصاً مختلف عن تدريس الأقران، لكنه «ليس بالضرورة» يُنفذ في أوضاع معزولة؛ صار يُنفذ حتى في المدارس العادية. فاللي بيحوّل «ليس بالضرورة» إلى «بالضرورة» غلط."
+},
+{
+  q:"أصبح مصطلح «الأطفال ذوو الحاجات الخاصة» في عدة دول يشمل، إضافة إلى ذوي الإعاقات:",
+  a:["المحرومين نفسياً وثقافياً والمخفقين في المدرسة لأسباب أخرى",
+     "الأطفال المتأخرين دراسياً بسبب الغياب المتكرر فقط",
+     "الأطفال ذوي المشكلات الصحية العابرة غير المؤثرة في التعلم",
+     "الأطفال العاديين في الصفوف المزدحمة بالطلبة"],
+  e:"ص٢٥ بتذكر أن المصطلح صار يشمل الأطفال المحرومين نفسياً وثقافياً، والمخفقين لأسباب أخرى، وذوي مشكلات التعلم والتحصيل والتكيف الناجمة عن أسباب مثل التباين الثقافي."
+},
+{
+  q:"التعريف الذي أورده النص للطفل المعوّق (Read, 2000) والذي يركز على الحاجة لخدمات وأساليب معدلة وعلى القيود المفروضة على الأداء الأكاديمي هو تعريف:",
+  a:["تربوي","طبي","اجتماعي","مهني"],
+  e:"النص (ص٢٦) نصّ صراحة على أن هذا التعريف «تعريف تربوي»؛ فهو يربط الإعاقة بفرض قيود على الأداء الأكاديمي، فيصعب التعلم في الصف العادي بالطرق العادية."
+},
+{
+  q:"أي التعريفات التالية يعتمد على معايير دقيقة قابلة للقياس بموضوعية (كما في الضعف البصري أو الفقدان السمعي)؟",
+  a:["الطبي","الاجتماعي","المهني","التربوي"],
+  e:"ص٢٦: التعريفات الطبية تعتمد على معايير دقيقة وقابلة للقياس بموضوعية. أما الاجتماعي فيركز على القيود على أدوار الفرد في المجتمع، والمهني على الأداء في عالم العمل، والتربوي على الأثر في التعلم."
+},
+{
+  q:"التعريف الذي يركز على القيود التي تفرضها الإعاقة على قابلية الشخص للقيام بأدواره كفرد في المجتمع هو التعريف:",
+  a:["الاجتماعي","الطبي","التربوي","المهني"],
+  e:"ص٢٦. لا تخلط بينه وبين التعريف المهني الذي ينصب على تحديد التأثيرات المحتملة للإعاقة على أداء الشخص في عالم العمل."
+},
+{
+  q:"وفق النص، يقدّر العدد الإجمالي للمعوّقين في العالم وفي الدول العربية على التوالي بحوالي:",
+  a:["٦٠٠ مليون و٢٥ مليون","٢٥ مليون و٦٠٠ مليون","٦٠٠ مليون و٦ ملايين","٦٠ مليون و٢٥ مليون"],
+  e:"ص٢٦: حوالي ٦٠٠ مليون في العالم، وما يقرب من ٢٥ مليون في الدول العربية."
+},
+{
+  q:"تُعرَّف الإعاقة العقلية بأنها:",
+  a:["انخفاض لا يقل عن انحرافين معياريين عن متوسط الأداء العقلي العام يرافقه عجز في السلوك التكيفي",
+     "انخفاض لا يقل عن انحراف معياري واحد عن المتوسط مع عجز في المهارات الأكاديمية",
+     "انخفاض في القدرة على التعلم الأكاديمي فقط دون تأثر السلوك التكيفي",
+     "انخفاض في الأداء العقلي العام ناتج عن عوامل عضوية فقط"],
+  e:"ص٢٧. شرطان لازم يجتمعوا: انخفاض الأداء العقلي بما لا يقل عن انحرافين معياريين، ومعه عجز في السلوك التكيفي. وأسبابها قد تكون عضوية أو ثقافية-أسرية، فحصرها بالعوامل العضوية فقط غلط."
+},
+{
+  q:"أي مما يلي لا يُعد من مستويات الإعاقة العقلية الأربعة كما وردت في النص؟",
+  a:["حدّي","بسيط","متوسط","شديد جداً"],
+  e:"المستويات في ص٢٧: بسيط، متوسط، شديد، وشديد جداً. أما «الحدّي» فما ورد في هذا الكتاب."
+},
+{
+  q:"التعريف الأكثر قبولاً لصعوبات التعلم ينص على أنها:",
+  a:["اضطراب في واحدة أو أكثر من العمليات النفسية الأساسية المتضمنة في فهم اللغة أو استخدامها، شفهية أو كتابية",
+     "انخفاض في القدرة العقلية العامة يرافقه عجز في السلوك التكيفي",
+     "خلل حسي في السمع أو البصر يعيق اكتساب المهارات الأكاديمية",
+     "ضعف في الدافعية للتعلم ناتج عن عوامل بيئية وأسرية"],
+  e:"ص٢٧. الخيار اللي بيحكي عن انخفاض القدرة العقلية مع عجز في السلوك التكيفي هو تعريف الإعاقة العقلية، والباقي ما هو من تعريف صعوبات التعلم أصلاً."
+},
+{
+  q:"تتمثل المشكلة الرئيسية في صعوبات التعلم في:",
+  a:["التباين الملحوظ بين القابلية والإنجاز الفعلي",
+     "انخفاض الدافعية والاهتمام بالمدرسة",
+     "انخفاض ملحوظ في نسبة الذكاء",
+     "ضعف الحواس المستخدمة في التعلم"],
+  e:"ص٢٧. الطالب عنده قابلية (قدرة) لكن إنجازه الفعلي أقل منها بشكل ملحوظ، وهذا يميزها عن الإعاقة العقلية."
+},
+{
+  q:"أي مما يلي لا يُعد من الفئات الخمس لأسباب صعوبات التعلم كما ذُكرت في النص؟",
+  a:["الحسية","الوراثية","البيوكيماوية","النمائية"],
+  e:"الفئات الخمس (ص٢٧): الوراثية، البيولوجية، البيوكيماوية، البيئية، والنمائية. والسبب الأكثر شيوعاً حسب اعتقاد كثيرين هو خلل أو قصور نيورولوجي في وظائف المخ."
+},
+{
+  q:"يعتبر الطفل كفيفاً من الناحية الطبية/القانونية إذا:",
+  a:["كانت حدة بصره أقل من ٢٠/٢٠٠ أو كان مجال بصره لا يتعدى ٢٠ درجة بعد التصحيح",
+     "كانت حدة بصره بين ٢٠/٧٠ و٢٠/٢٠٠ بعد التصحيح",
+     "لم يستطع التعلم عن طريق حاسة البصر واعتمد على برايل",
+     "كان مجال بصره أقل من ٤٠ درجة قبل التصحيح"],
+  e:"ص٢٧. القياس يكون بعد الإجراءات التصحيحية (عدسات، نظارات، جراحة). والخيار اللي بيحدد المدى بين ٢٠/٧٠ و٢٠/٢٠٠ هو تعريف الضعف البصري القانوني، واللي بيربط بالاعتماد على برايل هو تعريف العمى التربوي."
+},
+{
+  q:"الكفيف من الناحية التربوية هو الطفل الذي:",
+  a:["لا يمكنه التعلم من خلال حاسة البصر ويعتمد على طريقة برايل",
+     "تقل حدة بصره عن ٢٠/٢٠٠ مهما كانت قدرته على القراءة",
+     "يستطيع القراءة باستخدام أدوات التكبير",
+     "لا يتعدى مجال بصره ٢٠ درجة"],
+  e:"ص٢٧. الخيارات اللي بتحكي عن حدة بصر أو مجال بصر هي معايير قانونية/طبية، واللي بيصف القراءة بأدوات التكبير هو الضعف البصري التربوي."
+},
+{
+  q:"الضعف البصري وفقاً للتعريف القانوني هو حدة بصر تتراوح بين:",
+  a:["٢٠/٧٠ و٢٠/٢٠٠","٢٠/٢٠ و٢٠/٧٠","٢٠/٢٠٠ و٢٠/٤٠٠","٢٠/١٠٠ و٢٠/٤٠٠"],
+  e:"ص٢٧. أقل من ٢٠/٢٠٠ يصير عمى قانونياً، أما ما بين ٢٠/٧٠ و٢٠/٢٠٠ فهو ضعف البصر."
+},
+{
+  q:"أي مما يلي لا يُعد سبباً رئيسياً للإعاقة البصرية؟",
+  a:["التهاب الأذن الوسطى","تنكس الحفيرة الصفراء","انفصال الشبكية","ضمور العصب البصري"],
+  e:"ص٢٧-٢٨. التهاب الأذن الوسطى من أسباب الإعاقة السمعية المكتسبة. أما الأسباب البصرية فتشمل: أخطاء الانكسار، اعتلال الشبكية السكري، الماء الأبيض، الماء الأسود، التراخوما، انفصال الشبكية، تنكس الحفيرة الصفراء، ضمور العصب البصري، التليف خلف العدسة، والتهاب الشبكية الصباغي."
+},
+{
+  q:"أي مما يلي لا يندرج ضمن الاضطرابات العصبية في فئة الإعاقات الجسمية والصحية؟",
+  a:["هشاشة العظام","الشلل الدماغي","شلل الأطفال","الصرع"],
+  e:"ص٢٨. هشاشة العظام تقع ضمن الاضطرابات العضلية/العظمية مع بتر الأطراف والحثل العضلي. أما الشلل الدماغي والعمود الفقري المشقوق وشلل الأطفال والصرع فتُصنَّف ضمن الاضطرابات العصبية."
+},
+{
+  q:"الهيموفيليا وفقر الدم المنجلي والتليف الحويصلي تندرج ضمن:",
+  a:["الاضطرابات الصحية المزمنة","الاضطرابات العصبية","الاضطرابات العضلية/العظمية","الإعاقات الحسية"],
+  e:"ص٢٨. الفئات الثلاث للإعاقة الجسمية والصحية هي: العصبية، والعضلية/العظمية، والصحية المزمنة."
+},
+{
+  q:"الأصم وفق النص هو الشخص الذي:",
+  a:["يعاني فقداناً سمعياً يزيد على ٩٠ ديسبل",
+     "تتراوح خسارته السمعية بين ٢٥ و٩٠ ديسبل",
+     "يعاني خسارة سمعية تزيد عن ٧٠ ديسبل",
+     "يعاني ضعفاً سمعياً تتراوح شدته بين ٢٥ و٤٠ ديسبل"],
+  e:"ص٢٨. الأصم: أكثر من ٩٠ ديسبل، وضعيف السمع: بين ٢٥ و٩٠ ديسبل. فخّ شائع إنك تختار المدى ٢٥–٩٠ لأنه وصف ضعيف السمع مش الأصم."
+},
+{
+  q:"من أكثر العوامل المسببة للإعاقة السمعية الولادية (غير الوراثية) شيوعاً وخطورة:",
+  a:["الحصبة الألمانية","التهاب السحايا","التهاب الأذن الوسطى","الخداج"],
+  e:"ص٢٨. الحصبة الألمانية من أسباب الحالات الولادية. أما السحايا والخداج وعدم توافق العامل الريزيسي والتهاب الأذن الوسطى والعقاقير الطبية فمن أسباب الإعاقة المكتسبة."
+},
+{
+  q:"يُعد السلوك مضطرباً إذا اختلف جوهرياً عما يعتبر طبيعياً من حيث:",
+  a:["تكراره أو مدته أو شدته أو شكله، في ضوء الموقف والعمر الزمني والجنس والثقافة",
+     "نوعه فقط بغض النظر عن العمر والثقافة",
+     "أثره على الآخرين فقط",
+     "سببه العضوي الواضح"],
+  e:"ص٢٩. الحكم نسبي ويعتمد على السياق، وهذا يستبعد التجاهل للعمر والثقافة. ويستبعد كذلك الاعتماد على سبب عضوي واضح، لأن أعراض اضطرابات السلوك ليس لها جذور جسمية واضحة."
+},
+{
+  q:"الانسحاب الاجتماعي والخجل والقلق والشعور بالنقص تندرج ضمن:",
+  a:["اضطراب الشخصية","اضطرابات التصرف","عدم النضج","الانحراف الاجتماعي"],
+  e:"ص٢٩. اضطرابات التصرف تشمل النشاط الزائد وثورات الغضب. وعدم النضج: العجز عن الانتباه والتفاعل مع الأصغر سناً. والانحراف الاجتماعي: السرقة والسلوك العدائي التخريبي."
+},
+{
+  q:"عدم القدرة على التعلم لدى الأشخاص المضطربين سلوكياً:",
+  a:["لا تفسره القدرة العامة المنخفضة ولا العجز الحسي أو الجسمي",
+     "ناتج عن انخفاض القدرة العقلية العامة",
+     "ناتج عن عجز حسي أو جسمي",
+     "يقتصر على المهارات اللغوية"],
+  e:"ص٢٩. هذه الخاصية الأولى المذكورة: عدم القدرة على التعلم «غير الناجمة» عن انخفاض القدرة العامة أو العجز الحسي أو الجسمي."
+},
+{
+  q:"الحبسة الكلامية (الأفيزيا) تصنف ضمن:",
+  a:["اضطرابات اللغة","اضطرابات الصوت","اضطرابات الطلاقة","اضطرابات النطق"],
+  e:"ص٢٩. اضطرابات اللغة تشمل: اللغوية النمائية، واللغوية التعليمية، والحبسة الكلامية."
+},
+{
+  q:"أي مما يلي يصنف ضمن اضطرابات الكلام وليس اضطرابات اللغة؟",
+  a:["التأتأة","الاضطرابات اللغوية النمائية","الاضطرابات اللغوية التعليمية","الحبسة الكلامية"],
+  e:"ص٢٩. اضطرابات الكلام ثلاثة أنواع: النطق (إبدال، حذف، إضافة، تشويه)، والطلاقة (تأتأة وكلام سريع جداً)، والصوت (خنة أنفية وبحة شديدة)."
+},
+{
+  q:"أي مما يلي لا يُذكر بين أسباب تفاوت تقديرات نسب انتشار الإعاقات؟",
+  a:["ارتفاع تكلفة الأجهزة التشخيصية",
+     "اختلاف المعايير المستخدمة بين المدارس",
+     "الوصمة الاجتماعية التي تدفع الأسر لإخفاء أبنائها",
+     "الأخطاء المتعلقة بعينات الدراسات المسحية"],
+  e:"ص٣٠. المذكور في النص: عدم إجراء كثير من الدول مسوحات، وغموض التعريفات واختلافها، وتداخل الفئات التشخيصية، وأخطاء العينات، ومشكلات تتعلق بدور المدرسة، والوصمة الاجتماعية. أما تكلفة الأجهزة فما وردت."
+},
+{
+  q:"وفق الجدول (١-١) المنقول عن هيوارد (Heward, 2012)، أعلى نسبة انتشار تقريبية هي لـ:",
+  a:["صعوبات التعلم","الإعاقة العقلية","الإعاقة الانفعالية","الإعاقة السمعية"],
+  e:"ص٣١. صعوبات التعلم ٣٪، العقلية ٢.٣٪، الانفعالية ٢٪، السمعية ٠.٦٪، الجسمية ٠.٥٪، والبصرية ٠.١٪ (الأقل)."
+},
+{
+  q:"يهدف المستوى الثاني من الوقاية من الإعاقة إلى:",
+  a:["منع تحول الاعتلال إلى عجز",
+     "منع حدوث الاعتلال أو الإصابة",
+     "الحيلولة دون تطور العجز إلى إعاقة",
+     "تعديل اتجاهات المجتمع نحو المعوقين"],
+  e:"ص٣١. المستوى الأول يمنع حدوث الاعتلال، والثاني يمنع تحوّل الاعتلال إلى عجز، والثالث يحول دون تطور العجز إلى إعاقة."
+},
+{
+  q:"أي الإجراءات التالية يندرج ضمن المستوى الأول من الوقاية؟",
+  a:["تقديم خدمات الإرشاد الوراثي",
+     "تنفيذ إجراءات تعويضية كالمعينات السمعية",
+     "توفير خدمات العلاج الوظيفي والنطقي",
+     "دمج المعوقين أكاديمياً واجتماعياً"],
+  e:"ص٣٢. الإجراءات التعويضية مثل المعينات السمعية من المستوى الثاني، وخدمات العلاج الوظيفي والنطقي والدمج من المستوى الثالث."
+},
+{
+  q:"تزويد الطفل ضعيف السمع بمعينة سمعية مناسبة يندرج ضمن:",
+  a:["المستوى الثاني","المستوى الأول","المستوى الثالث","لا يندرج ضمن مستويات الوقاية"],
+  e:"ص٣٢. من أمثلة المستوى الثاني: الكشف المبكر، والإجراءات التعويضية مثل المعينات السمعية، والمعالجة الطبية."
+},
+{
+  q:"رد الفعل الأول لدى أولياء أمور الأطفال المعوقين، وآخر ردود الفعل المذكورة في النص هما على الترتيب:",
+  a:["الصدمة ثم القبول والتكيف","الإنكار ثم الغضب","الغضب ثم الحماية المفرطة","الصدمة ثم الأمل غير الواقعي"],
+  e:"ص٣٣. الصدمة هي رد الفعل الأول، والإنكار رد فعل دفاعي يأتي بعدها، وأخيراً القبول والتكيف."
+},
+{
+  q:"ما وصفه النص بأنه «حاجة ملحة بالنسبة للوالدين» من بين حاجات أسر المعوقين هو:",
+  a:["الحصول على المعلومات","الدعم المالي","الدعم الاجتماعي","خدمات المواصلات"],
+  e:"ص٣٤. الحاجات الأخرى (الدعم، والخدمات المجتمعية، والمالية، ووظيفة الأسرة) مذكورة، لكن وصف «ملحة» وُجّه إلى الحصول على المعلومات."
+},
+{
+  q:"يتمثل جوهر الإرشاد المقدم للأسر في:",
+  a:["بناء علاقة تقوم على الثقة المتبادلة، وتبادل المعلومات والآراء بدفء وإيجابية",
+     "توجيه الوالدين لتبني رأي الأخصائي",
+     "تقديم الدعم المالي للأسرة",
+     "تدريب الوالدين على تنفيذ البرنامج في البيت"],
+  e:"ص٣٤. العلاقة تبادلية، وتوجيه الوالدين لتبني رأي الأخصائي يناقض مبدأ التبادل."
+},
+{
+  q:"ماذا أشارت الدراسات حول مشاركة الوالدين (Turnbull et al., 2015)؟",
+  a:["أن مشاركتهم لم تكن مشجعة: قد تقتصر على الاطلاع أو التوقيع، وكثيراً ما يحضرون اللقاء الأول أو الثاني ثم يتوقفون",
+     "أن المشاركة الفعالة تتحقق في معظم البرامج",
+     "أن الوالدين يفضلون ترك القرارات للأخصائيين",
+     "أن مشاركتهم تنحصر في تنفيذ البرنامج في البيت"],
+  e:"ص٣٤. النص قال إن النتائج «لم تكن مشجعة»، وإن اللقاءات مع الأخصائيين ليست حدثاً ساراً دائماً."
+},
+{
+  q:"يُعرَّف تقرير المصير بأنه:",
+  a:["قدرة الفرد على دراسة الخيارات واتخاذ القرارات المناسبة في البيت والمدرسة والعمل وأوقات الفراغ",
+     "قدرة المجتمع على تحديد الخدمات المناسبة للمعوقين",
+     "حق الأسرة في اختيار البرنامج التربوي لطفلها",
+     "قدرة المعلم على تحديد الأهداف التعليمية للطالب"],
+  e:"ص٣٦. وأشارت دراسات المتابعة (Smith, 2010) إلى أن كثيراً من خريجي برامج التربية الخاصة بقوا عاطلين عن العمل بسبب الافتقار لمهارات اتخاذ القرار."
+},
+{
+  q:"من فوائد المنهجية التجريبية لتعديل السلوك (التحليل السلوكي التطبيقي) وفق النص:",
+  a:["أن كل طفل بمثابة مجموعة ضابطة لنفسه، فتصلح لذوي الإعاقات الشديدة المختلفين بعضهم عن بعض",
+     "أنها لا تحتاج إلى قياس مباشر للسلوك",
+     "أنها تقتصر على ذوي الإعاقات البسيطة",
+     "أنها تعتمد على مجموعة ضابطة مستقلة"],
+  e:"ص٣٧. الاستناد إلى القياس المتكرر والمباشر للسلوك، والمجموعة الضابطة هي الطفل نفسه، وهذا يستبعد القول بعدم الحاجة للقياس المباشر أو الاعتماد على مجموعة ضابطة مستقلة."
+},
+{
+  q:"أهم الانتقادات الموجهة إلى نظام التصنيف وإطلاق المسميات أنه:",
+  a:["يؤدي إلى وصمة قد لا يتخلص منها الفرد طوال حياته",
+     "يمنع تقديم خدمات تربوية للفئات المصنفة",
+     "يعتمد على معايير غير موضوعية في جميع الحالات",
+     "يرفع التوقعات نحو الطفل وأسرته بصورة مبالغ فيها"],
+  e:"ص٣٨. الوصمة (Stigma) تقود إلى انخفاض التوقعات وتشكيل صور نمطية سلبية. ومع ذلك لم يتمكن الباحثون من تقديم نظام بديل، فالتصنيف ضروري لتدريب الكوادر وتمويل البرامج وسن التشريعات."
+},
+{
+  q:"التقويم غير المتحيز (Nondiscriminatory Evaluation) هو:",
+  a:["التقويم الذي لا يعرّض المعوقين لعدم الإنصاف بسبب أسباب عرقية أو ثقافية أو لغوية",
+     "التقويم الذي يقتصر على القدرة العقلية",
+     "تقويم يجريه شخص واحد لضمان الاتساق",
+     "تقويم يعتمد على اختبار واحد مقنن"],
+  e:"ص٤٠. ويتحقق بتطوير واستخدام اختبارات عادلة ثقافياً. أما الاقتصار على القدرة العقلية أو على اختبار واحد فيخالف إرشادات التقويم (ص٣٩) التي تدعو لتقويم كل المجالات وعدم الاكتفاء باختبار واحد."
+},
+{
+  q:"عند وصف مستوى الأداء الراهن في البرنامج التربوي الفردي ينبغي:",
+  a:["توضيح جوانب الضعف والقوة في النمو الأكاديمي وغير الأكاديمي",
+     "التركيز على جوانب العجز لتبرير الخدمات",
+     "الاقتصار على نتائج اختبار واحد مقنن",
+     "الاقتصار على النمو الأكاديمي"],
+  e:"ص٤٠. التربية الخاصة الجيدة لا تركز على العجز فقط، والنمو غير الأكاديمي مذكور صراحة في النص."
+},
+{
+  q:"أي مما يلي ليس من العناصر الأساسية للبرنامج التربوي الفردي (IEP)؟",
+  a:["خطة العلاج الدوائي",
+     "مستوى الأداء الحالي",
+     "الأهداف طويلة المدى (السنوية)",
+     "معايير متابعة التقدم الذي يحرزه الطالب"],
+  e:"ص٤٠. العناصر: مستوى الأداء الحالي، والأهداف طويلة المدى (السنوية)، والأهداف قصيرة المدى، والخدمات التربوية الخاصة والمساندة، ومعايير متابعة التقدم. أما خطة العلاج الدوائي فليست من عناصره."
+},
+{
+  q:"التدريس الفردي في التربية الخاصة:",
+  a:["يعني تحديد الحاجات الفردية وتصميم خطة تربوية فردية لتلبيتها، وقد يُنفذ في مجموعات",
+     "يعني قيام معلم واحد بتدريس طالب واحد في كل الحالات",
+     "يعني إلغاء التدريس الجمعي",
+     "يعني تدريس الطلبة جميعاً بالأساليب نفسها"],
+  e:"ص٤١-٤٢. التدريس الفردي (One to One) قليلاً ما يكون ضرورياً أو قابلاً للتنفيذ. وغالباً يتم عبر مجموعات صغيرة، أو الأقران، أو الحاسوب، أو الدراسة المستقلة، أو مجموعة كبيرة."
+},
+{
+  q:"التدريس الفعال في التربية الخاصة هو التدريس الذي:",
+  a:["يحقق المخرجات التعلمية المقصودة، فهو تدريس هادف يؤدي إلى الإنجاز",
+     "يستخدم أحدث الأجهزة والتقنيات",
+     "يعتمد استراتيجية واحدة مجربة تصلح لجميع الحاجات",
+     "يرضي أولياء الأمور"],
+  e:"ص٤٢. لا توجد استراتيجية واحدة تصلح لكل المهارات والمشكلات بسبب تنوع الحاجات. وبدون أهداف يصير إنجاز الطلبة عشوائياً."
+},
+{
+  q:"يشير وقت التعلم الأكاديمي (Academic Engaged Time) إلى:",
+  a:["الفترة الزمنية التي ينهمك فيها الطالب فعلياً في تأدية المهمة التعليمية المطلوبة",
+     "الوقت المحدد في الجدول لتدريس المادة",
+     "مجموع ساعات الدوام الرسمي في اليوم الدراسي",
+     "المدة التي يقضيها المعلم في الشرح المباشر"],
+  e:"ص٤٣. يختلف عن الوقت المعين (Allocated Time). والمعلم الفعال يدير الوقت الصفي لتيسير انشغال الطلبة بالمهمات التعليمية."
+},
+{
+  q:"يقصد بالتدريس المباشر (Direct Instruction) في المدارس الفعالة:",
+  a:["تدريس منظم مستند إلى بيانات توجه المعلم، يركز على أهداف قابلة للقياس وتحليل المهمات وتسلسلها",
+     "تدريس فردي بين معلم وطالب واحد",
+     "تدريس يعتمد على اكتشاف الطالب بنفسه",
+     "تدريس يُقدم دون قياس أداء الطلبة"],
+  e:"ص٤٤. ويحرص المعلمون على قياس الأداء، ويخصصون وقتاً كافياً لتعليم المهمات، ويقدمون تغذية راجعة. والخلط بينه وبين التدريس الفردي خطأ شائع."
+},
+{
+  q:"ما الذي يميز نموذج الدمج الشامل (Full Inclusion) عن حركة الدمج (Mainstreaming)؟",
+  a:["يقوم على نظام تربوي موحد يخدم الجميع بدل نظام أقلية وأغلبية",
+     "يستخدم الأساليب نفسها مع كل الطلبة",
+     "يحتفظ بالصف الخاص كخيار أول",
+     "يلغي دور معلم التربية الخاصة"],
+  e:"ص٤٥. الدمج انبثق في ظل نظامين متوازيين وغير متكافئين (خاص وعام)، أما الدمج الشامل فهو نظام موحد ليس فيه عزل أساساً."
+},
+{
+  q:"أي العبارات التالية تعكس مفهوم الدمج الشامل كما ورد في النص؟",
+  a:["تقديم برامج تربوية مناسبة لكل طالب تلبي احتياجاته وتراعي قدراته",
+     "تعليم جميع الطلبة بالأساليب نفسها وتحقيق الأهداف التربوية نفسها",
+     "نقل الطلبة المعوقين إلى صفوف خاصة ملحقة بالمدرسة العادية",
+     "استبدال معلمي التربية الخاصة بمعلمي التربية العامة"],
+  e:"ص٤٥. النص نفى صراحة أن يعني الدمج الشامل التعليم بالأساليب نفسها أو تحقيق الأهداف نفسها. ونجاحه مرهون بعمل معلمي التربية العامة مع معلمي التربية الخاصة ومرشدي المدارس بشكل وثيق."
+},
+{
+  q:"كيف وصف كوفمان وهالاهان (Kauffman & Hallahan) حركة الدمج الشامل؟",
+  a:["حركة محفوفة بالمخاطر، من وعودها ما هو وهم، وتعيد عقارب الساعة إلى الوراء",
+     "أفضل نموذج لتحقيق المساواة بين الطلبة",
+     "حركة ضرورية لإلغاء التربية الخاصة",
+     "حركة تحتاج إلى مزيد من الوقت لتنضج"],
+  e:"ص٤٦. حذّر الكاتبان من الانجراف وراء دعوات الدمج الشامل وإلغاء التربية الخاصة، وعنوان كتابهما يشير إلى «الوهم»."
+},
+{
+  q:"الهدف الرئيس من تقديم الاستشارات للمعلمين (عمل المرشدين) في هذا السياق هو:",
+  a:["تشجيع التنفيذ الناجح للدمج عندما يلتحق الطالب المعوق بالصف العادي",
+     "تدريب معلمي التربية العامة على مهارات التشخيص",
+     "تحويل الطلبة المعوقين إلى معلمي التربية الخاصة",
+     "إعفاء معلمي الصف العادي من مسؤولية الطلبة المعوقين"],
+  e:"ص٤٩. المرشدون يساعدون في تيسير التكيف الأكاديمي والاجتماعي للطلبة، لكن لا يُتوقع منهم أن يكونوا خبراء في تعديل المناهج، فهذا من اختصاص معلمي التربية الخاصة."
+},
+{
+  q:"تعتبر النشرات الثقافية وسيلة فعالة في التطوير المهني لأنها:",
+  a:["تتيح التواصل مع عدد كبير من الناس في فترة قصيرة",
+     "تغني عن ورش العمل",
+     "تقدم تدريباً عملياً على مهارات التدريس",
+     "تستغرق أكثر من يوم دراسي"],
+  e:"ص٤٨. ويمكن إعدادها موجزة ووضعها في صناديق البريد العادية أو الإلكترونية. أما الورش فقد تمتد لأكثر من يوم دراسي، وهذا يستبعد خيار أنها تستغرق أكثر من يوم دراسي."
+},
+{
+  q:"ما المقصود بـ «القتل بدافع الشفقة» الوارد في مقالة سميث (Smith, 1985)؟",
+  a:["حجب الدواء أو الغذاء عن الأطفال المعوقين",
+     "نقل الطفل المعوق إلى مؤسسة بعيدة عن أسرته",
+     "رفض تقديم الخدمات التعليمية لهم",
+     "إخفاء الأسرة وجود طفلها المعوق"],
+  e:"ص٥٠. بيّنت المؤلفة أن أعداداً غير قليلة من هؤلاء الأطفال يتعرضون لهذا عن طريق حجب الدواء أو الغذاء، ودعت العاملين في التربية الخاصة للدفاع عن حق الأطفال المعوقين في الحياة."
+}
+];
+
+/* =========================================================
+   المحرّك
+   ========================================================= */
+const LETTERS = ['أ','ب','ج','د','هـ'];
+const TOTAL = RAW.length;
+
+const quizEl        = document.getElementById('quiz');
+const startScreen   = document.getElementById('startScreen');
+const resultScreen  = document.getElementById('resultScreen');
+const timerEl       = document.getElementById('timer');
+const correctEl     = document.getElementById('correctCount');
+const wrongEl       = document.getElementById('wrongCount');
+const progCountEl   = document.getElementById('progressCount');
+const progFillEl    = document.getElementById('progressFill');
+
+let prepared = [];         // الأسئلة بعد الخلط
+let answered = [];         // null | true | false
+let correctCount = 0;
+let wrongCount = 0;
+let seconds = 0;
+let timerId = null;
+let finished = false;
+
+/* ---------- خلط (Fisher–Yates) ---------- */
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* ---------- تجهيز الأسئلة ---------- */
+function prepareExam(){
+  prepared = shuffle(RAW).map(item => ({
+    q: item.q,
+    e: item.e,
+    opts: shuffle(item.a.map((t, i) => ({ t, correct: i === 0 })))
+  }));
+  answered = new Array(prepared.length).fill(null);
+  correctCount = 0;
+  wrongCount = 0;
+  seconds = 0;
+  finished = false;
+}
+
+/* ---------- بناء بطاقات الأسئلة ---------- */
+function renderQuestions(){
+  quizEl.innerHTML = '';
+  const frag = document.createDocumentFragment();
+
+  prepared.forEach((item, idx) => {
+    const card = document.createElement('article');
+    card.className = 'qcard';
+    card.dataset.idx = idx;
+
+    const head = document.createElement('div');
+    head.className = 'qhead';
+    const num = document.createElement('span');
+    num.className = 'qnum';
+    num.textContent = 'السؤال ' + (idx + 1) + ' من ' + TOTAL;
+    head.appendChild(num);
+    card.appendChild(head);
+
+    const h = document.createElement('h2');
+    h.className = 'qtext';
+    h.textContent = item.q;
+    card.appendChild(h);
+
+    const optsWrap = document.createElement('div');
+    optsWrap.className = 'opts';
+
+    item.opts.forEach((o, oi) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt';
+      btn.dataset.correct = o.correct ? '1' : '0';
+
+      const letter = document.createElement('span');
+      letter.className = 'letter';
+      letter.textContent = LETTERS[oi] || '•';
+
+      const txt = document.createElement('span');
+      txt.className = 'otext';
+      txt.textContent = o.t;
+
+      btn.appendChild(letter);
+      btn.appendChild(txt);
+      btn.addEventListener('click', () => handleAnswer(card, btn));
+      optsWrap.appendChild(btn);
+    });
+
+    card.appendChild(optsWrap);
+
+    const fb = document.createElement('div');
+    fb.className = 'feedback hidden';
+    const fbT = document.createElement('div');
+    fbT.className = 'fb-title';
+    const fbE = document.createElement('p');
+    fbE.className = 'fb-exp';
+    fb.appendChild(fbT);
+    fb.appendChild(fbE);
+    card.appendChild(fb);
+
+    frag.appendChild(card);
+  });
+
+  quizEl.appendChild(frag);
+}
+
+/* ---------- معالجة الإجابة ---------- */
+function handleAnswer(card, btn){
+  const idx = Number(card.dataset.idx);
+  if(answered[idx] !== null || finished) return;
+
+  const isCorrect = btn.dataset.correct === '1';
+  answered[idx] = isCorrect;
+  if(isCorrect) correctCount++; else wrongCount++;
+
+  const buttons = card.querySelectorAll('.opt');
+  let correctText = '';
+
+  buttons.forEach(b => {
+    b.disabled = true;
+    if(b.dataset.correct === '1'){
+      b.classList.add('correct');
+      correctText = b.querySelector('.otext').textContent;
+    } else if(b !== btn){
+      b.classList.add('dim');
+    }
+  });
+
+  if(!isCorrect) btn.classList.add('wrong');
+
+  const fb = card.querySelector('.feedback');
+  fb.classList.remove('hidden');
+  fb.classList.add(isCorrect ? 'ok' : 'bad');
+  fb.querySelector('.fb-title').textContent = isCorrect
+    ? '✅ إجابة صحيحة'
+    : '❌ إجابة خاطئة — الإجابة الصحيحة: ' + correctText;
+  fb.querySelector('.fb-exp').textContent = prepared[idx].e;
+
+  card.classList.add(isCorrect ? 'answered-ok' : 'answered-bad');
+
+  updateHUD();
+
+  if(answered.every(a => a !== null)) finishExam();
+}
+
+/* ---------- تحديث المؤشرات ---------- */
+function updateHUD(){
+  correctEl.textContent = correctCount;
+  wrongEl.textContent = wrongCount;
+  const done = correctCount + wrongCount;
+  progCountEl.textContent = done + ' / ' + TOTAL;
+  progFillEl.style.width = (done / TOTAL * 100) + '%';
+}
+
+/* ---------- المؤقّت ---------- */
+function fmtTime(sec){
+  const m = String(Math.floor(sec / 60)).padStart(2, '0');
+  const s = String(sec % 60).padStart(2, '0');
+  return m + ':' + s;
+}
+function startTimer(){
+  clearInterval(timerId);
+  timerEl.textContent = fmtTime(seconds);
+  timerId = setInterval(() => {
+    seconds++;
+    timerEl.textContent = fmtTime(seconds);
+  }, 1000);
+}
+
+/* ---------- النتيجة النهائية ---------- */
+function gradeOf(p){
+  if(p >= 90) return { t:'ممتاز 🌟', c:'#15803d' };
+  if(p >= 80) return { t:'جيد جداً 👏', c:'#0f766e' };
+  if(p >= 70) return { t:'جيد 👍', c:'#b45309' };
+  if(p >= 60) return { t:'مقبول 🙂', c:'#a16207' };
+  return { t:'يحتاج مراجعة 📚', c:'#b91c1c' };
+}
+
+function finishExam(){
+  finished = true;
+  clearInterval(timerId);
+
+  const pct = Math.round((correctCount / TOTAL) * 100);
+  const g = gradeOf(pct);
+
+  document.getElementById('pctTxt').textContent = pct + '%';
+  document.getElementById('pctTxt').style.color = g.c;
+  document.getElementById('gradeTxt').textContent = g.t;
+  document.getElementById('gradeTxt').style.color = g.c;
+  document.getElementById('rOk').textContent = correctCount;
+  document.getElementById('rBad').textContent = wrongCount;
+  document.getElementById('rTime').textContent = fmtTime(seconds);
+
+  const ring = document.getElementById('ring');
+  ring.style.background =
+    `conic-gradient(${g.c} ${pct * 3.6}deg, #e2e8f0 ${pct * 3.6}deg)`;
+
+  resultScreen.classList.remove('hidden');
+  setTimeout(() => {
+    resultScreen.scrollIntoView({ behavior:'smooth', block:'center' });
+  }, 350);
+}
+
+/* ---------- بدء / إعادة ---------- */
+function startExam(){
+  startScreen.classList.add('hidden');
+  resultScreen.classList.add('hidden');
+  quizEl.innerHTML = '';
+  prepareExam();
+  renderQuestions();
+  updateHUD();
+  startTimer();
+  window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+}
+
+document.getElementById('startBtn').addEventListener('click', startExam);
+document.getElementById('restartBtn').addEventListener('click', startExam);
+
+/* ---------- التهيئة الأولية ---------- */
+progCountEl.textContent = '0 / ' + TOTAL;
+</script>
+
+</body>
+</html>
